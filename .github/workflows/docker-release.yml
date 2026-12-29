@@ -16,6 +16,8 @@ jobs:
     permissions:
       contents: read
       packages: write
+      id-token: write
+      attestations: write
 
     steps:
       - name: Checkout
@@ -46,6 +48,7 @@ jobs:
             type=raw,value=latest,enable=${{ !contains(github.ref, '-') }}
 
       - name: Build and push
+        id: build
         uses: docker/build-push-action@v6
         with:
           context: .
@@ -55,3 +58,15 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+          # Provenance is published as a signed attestation below; keep buildx's
+          # own unsigned inline variant off.
+          provenance: false
+          sbom: false
+
+      - name: Attest image provenance
+        uses: actions/attest-build-provenance@v4
+        with:
+          # Hardcoded lowercase: image references and attestation subjects reject uppercase names.
+          subject-name: ghcr.io/shik3i/koalanotes
+          subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: true

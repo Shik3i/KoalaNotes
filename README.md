@@ -74,6 +74,14 @@ docker compose up -d
 
 See [SELF_HOSTING.md](./docs/SELF_HOSTING.md) for production deployment.
 
+Published images carry a signed [artifact attestation](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations) that binds the digest to this repository and its release workflow:
+
+```bash
+gh attestation verify oci://ghcr.io/shik3i/koalanotes:latest -R Shik3i/KoalaNotes
+```
+
+Images published before the attestation step existed have none. The GHCR package must be public for that check to work anonymously.
+
 ## Documentation
 
 | Document | Description |
